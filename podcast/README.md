@@ -9,4 +9,17 @@ node podcast.mjs <API_TOKEN> [EMAIL] [PROMPTS_FILE]
 python3 podcast.py <API_TOKEN> [EMAIL] [PROMPTS_FILE]
 ```
 
-`prompts.json` entries: `title`, `urls` (1–50), and optional `format` (`deep_dive` default, `brief`, `critique`, `debate`), `length` (`short`, `default`, `long`) and `language` (`en`, `es`, `pt_BR`, `zh_Hans`, …). A short brief takes about 5 minutes.
+`prompts.json` entries: `title`, `urls` (1–50), and optional `format` (`deep_dive` default, `brief`, `critique`, `debate`, `immersive`), `length` (`short`, `default`, `long`), `language` (`en`, `es`, `pt_BR`, `zh_Hans`, …) and `instructions` (what to focus on). A short brief takes about 5 minutes.
+
+## Immersive audio: a show with voices, music and sound effects
+
+`prompts-immersive.json` makes a 5-minute show with four voices. [Listen to the result](https://useapi.net/docs/articles/notebooklm-podcast-example?utm_source=github.com&utm_medium=referral&utm_campaign=notebooklm-api#the-same-two-sources-as-an-immersive-show).
+
+```bash
+node podcast.mjs <API_TOKEN> <EMAIL> prompts-immersive.json
+python3 podcast.py <API_TOKEN> <EMAIL> prompts-immersive.json
+```
+
+Describe the hosts, the music and the sounds in `instructions`. With `format: "immersive"` the `length` is in minutes: `5`, `10`, `20`, `30` or `40`. A 5-minute show takes about 15 minutes to make. Google offers immersive audio on Pro and Ultra plans now and is bringing it to free accounts over the next weeks (as of December 2026).
+
+[POST /artifacts](https://useapi.net/docs/api-gemini-notebook-v1/post-gemini-notebook-artifacts?utm_source=github.com&utm_medium=referral&utm_campaign=notebooklm-api) also makes comics (`type: "comic"`), slide decks, quizzes and more. [See a comic](https://useapi.net/docs/articles/notebooklm-podcast-example?utm_source=github.com&utm_medium=referral&utm_campaign=notebooklm-api#the-same-two-sources-as-a-comic) from the same two sources.

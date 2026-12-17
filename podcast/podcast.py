@@ -50,7 +50,7 @@ for i, p in enumerate(json.load(open(prompts_file, encoding='utf-8'))):
         time.sleep(10)
 
     audio = {'notebook': notebook, 'type': 'audio', 'mode': 'async'}
-    for k in ('format', 'length', 'language'):
+    for k in ('format', 'length', 'language', 'instructions'):
         if p.get(k):
             audio[k] = p[k]
     jobid = call('POST', 'artifacts', audio)['jobid']

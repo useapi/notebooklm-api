@@ -40,7 +40,7 @@ for (const [i, p] of JSON.parse(await fs.readFile(promptsFile, 'utf8')).entries(
     await sleep(10000)
   }
 
-  const audio = { notebook, type: 'audio', mode: 'async', format: p.format, length: p.length, language: p.language }
+  const audio = { notebook, type: 'audio', mode: 'async', format: p.format, length: p.length, language: p.language, instructions: p.instructions }
   Object.keys(audio).forEach(k => audio[k] === undefined && delete audio[k])
   const { jobid } = await call('POST', 'artifacts', audio)
   console.log('  audio job', jobid)
