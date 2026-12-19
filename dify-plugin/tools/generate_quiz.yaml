@@ -99,7 +99,7 @@ parameters:
   llm_description: 'Optional kinds of question, any mix of fill_in_the_blank, multiple_choice, multiple_select and short_answer, separated by new lines or commas (up to 4). Default: multiple_choice and multiple_select.'
   form: llm
 - name: images
-  type: boolean
+  type: select
   required: false
   label:
     en_US: Images
@@ -111,8 +111,21 @@ parameters:
     zh_Hans: 可选。关闭则只有文字。留空时，Google 可能会根据来源添加图片。
     ja_JP: 任意。オフにするとテキストのみになります。未指定の場合、Google がソースの画像を加えることがあります。
     pt_BR: 'Opcional. Desligado gera só texto. Vazio: o Google pode incluir imagens das suas fontes.'
-  llm_description: Optional. false makes the items text only. Leave empty and Google may add images from the sources.
+  llm_description: Optional. off makes the items text only. Leave empty and Google may add images from the sources.
   form: llm
+  options:
+  - value: 'on'
+    label:
+      en_US: 'On'
+      zh_Hans: 开启
+      ja_JP: オン
+      pt_BR: Ligado
+  - value: 'off'
+    label:
+      en_US: Off (text only)
+      zh_Hans: 关闭（仅文字）
+      ja_JP: オフ（テキストのみ）
+      pt_BR: Desligado (só texto)
 - name: language
   type: string
   required: false

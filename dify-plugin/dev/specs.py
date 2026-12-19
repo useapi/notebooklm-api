@@ -466,9 +466,9 @@ LATER = param(
     form="llm",
 )
 
-IMAGES = param(
+# a list, not a switch: an untouched switch could arrive as "off" and turn the images off unasked
+IMAGES = select(
     "images",
-    "boolean",
     L("Images", "图片", "画像", "Imagens"),
     L(
         "Optional. Off makes text only. Left empty, Google may add images from your sources.",
@@ -476,8 +476,11 @@ IMAGES = param(
         "任意。オフにするとテキストのみになります。未指定の場合、Google がソースの画像を加えることがあります。",
         "Opcional. Desligado gera só texto. Vazio: o Google pode incluir imagens das suas fontes.",
     ),
-    "Optional. false makes the items text only. Leave empty and Google may add images from the sources.",
-    form="llm",
+    [
+        opt("on", L("On", "开启", "オン", "Ligado")),
+        opt("off", L("Off (text only)", "关闭（仅文字）", "オフ（テキストのみ）", "Desligado (só texto)")),
+    ],
+    "Optional. off makes the items text only. Leave empty and Google may add images from the sources.",
 )
 
 QUESTION_TYPES = param(
@@ -1609,7 +1612,7 @@ tool(
         "ソースから学習用フラッシュカードを作成します。",
         "Cartões de estudo das suas fontes.",
     ),
-    "Generate NotebookLM flashcards; returns JSON and a readable list. Each card has a front and a back as plain text; a side with an image comes as blocks of text and image. Set images to false for text only.",
+    "Generate NotebookLM flashcards; returns JSON and a readable list. Each card has a front and a back as plain text; a side with an image comes as blocks of text and image. Set images to off for text only.",
     [*quantity_difficulty(), IMAGES, LANGUAGE_CARDS, INSTRUCTIONS, *generation_tail(False, 120, True)],
     JOB_OUTPUT,
 )

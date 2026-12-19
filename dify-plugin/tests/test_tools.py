@@ -221,7 +221,7 @@ CASES = [
     ),
     (
         "generate_flashcards",
-        {"notebook": NB, "images": False, "language": "fr", **NOWAIT},
+        {"notebook": NB, "images": "off", "language": "fr", **NOWAIT},
         "POST",
         "artifacts",
         {},

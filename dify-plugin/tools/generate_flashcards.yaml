@@ -13,7 +13,7 @@ description:
     zh_Hans: 根据来源生成学习闪卡。可提供笔记本 ID，或直接提供网址/文本以自动创建笔记本。
     ja_JP: ソースから学習用フラッシュカードを作成します。ノートブック ID を指定するか、URL／テキストを渡してその場でノートブックを作成できます。
     pt_BR: Cartões de estudo das suas fontes. Informe um ID de notebook, ou URLs/texto para criar um notebook na hora.
-  llm: Generate NotebookLM flashcards; returns JSON and a readable list. Each card has a front and a back as plain text; a side with an image comes as blocks of text and image. Set images to false for text only.
+  llm: Generate NotebookLM flashcards; returns JSON and a readable list. Each card has a front and a back as plain text; a side with an image comes as blocks of text and image. Set images to off for text only.
 parameters:
 - name: quantity
   type: select
@@ -84,7 +84,7 @@ parameters:
       ja_JP: 難しい
       pt_BR: Difícil
 - name: images
-  type: boolean
+  type: select
   required: false
   label:
     en_US: Images
@@ -96,8 +96,21 @@ parameters:
     zh_Hans: 可选。关闭则只有文字。留空时，Google 可能会根据来源添加图片。
     ja_JP: 任意。オフにするとテキストのみになります。未指定の場合、Google がソースの画像を加えることがあります。
     pt_BR: 'Opcional. Desligado gera só texto. Vazio: o Google pode incluir imagens das suas fontes.'
-  llm_description: Optional. false makes the items text only. Leave empty and Google may add images from the sources.
+  llm_description: Optional. off makes the items text only. Leave empty and Google may add images from the sources.
   form: llm
+  options:
+  - value: 'on'
+    label:
+      en_US: 'On'
+      zh_Hans: 开启
+      ja_JP: オン
+      pt_BR: Ligado
+  - value: 'off'
+    label:
+      en_US: Off (text only)
+      zh_Hans: 关闭（仅文字）
+      ja_JP: オフ（テキストのみ）
+      pt_BR: Desligado (só texto)
 - name: language
   type: string
   required: false
