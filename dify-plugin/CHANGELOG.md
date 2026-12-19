@@ -6,7 +6,7 @@ New options and two new tools, to match the Gemini Notebook API.
 
 - Added: Generate Audio Overview takes the format `immersive` (a produced show with many voices, music and sounds; needs Google AI Pro or higher), with `length` in minutes: 5, 10, 20, 30 or 40.
 - Added: **Generate comic** (`generate_comic`): length `default`, `short` (one page) or `long`, style `default`, `watercolor`, `kawaii` or `fantasy`, orientation `landscape` or `portrait`. It returns the PDF and the text of each page.
-- Added: **Generate site** (`generate_site`): an interactive web page as one HTML file.
+- Added: **Generate site** (`generate_site`): an interactive web page as one HTML file. Dify gets it as a download (`application/octet-stream`), not as a page to open.
 - Added: `later` on every generation tool except data table and mind map (and not for a `cinematic` video). Google makes the item when it has room, usually within a few hours. The tool returns the `jobid` and the planned start and does not wait.
 - Added: Generate quiz takes `question_types` (`fill_in_the_blank`, `multiple_choice`, `multiple_select`, `short_answer`), `images` and `language`. Generate flashcards takes `images` and `language`.
 - Added: Download artifact file takes the format `html` and gives one comic page with `slide`.

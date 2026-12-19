@@ -481,6 +481,36 @@ def test_later_returns_the_scheduled_job_without_waiting():
     assert vars_of(items)["status"] == "pending"
 
 
+@pytest.mark.parametrize("extra", [{"scheduled_for": "2026-12-20T03:00:00.000Z"}, {"request": {"type": "audio", "later": True}}])
+def test_get_job_does_not_wait_for_a_job_sent_with_later(extra):
+    ctx, session, clock = make_ctx([("GET", "jobs/", job(status="pending", **extra))])
+    items = run(HANDLERS["get_job"], ctx, {"jobid": JOB, "wait": True, "max_wait_seconds": 540})
+    assert len(session.calls) == 1 and clock.sleeps == []
+    assert "scheduled" in outs(items, "text")[0].value and vars_of(items)["status"] == "pending"
+
+
+def test_later_never_falls_back_to_sync_mode():
+    busy = FakeResponse(503, {"error": "Async mode is unavailable right now, use mode sync", "code": 503})
+    ctx, session, _ = make_ctx([("POST", "artifacts", busy)])
+    with pytest.raises(UseapiError):
+        run(HANDLERS["generate_audio_overview"], ctx, {"notebook": NB, "later": True})
+    assert [c.body["mode"] for c in session.calls] == ["async"]
+
+
+def test_later_reports_a_failed_job():
+    failed = job(status="failed", error={"code": "quota", "message": "No usage left"})
+    ctx, _, _ = make_ctx([("POST", "artifacts", failed)])
+    with pytest.raises(UseapiError, match="No usage left"):
+        run(HANDLERS["generate_audio_overview"], ctx, {"notebook": NB, "later": True})
+
+
+@pytest.mark.parametrize("name", ["generate_audio_overview", "generate_video_overview", "generate_quiz", "generate_flashcards"])
+def test_new_options_are_sent_only_when_set(name):
+    ctx, session, _ = make_ctx([("POST", "artifacts", job())])
+    run(HANDLERS[name], ctx, {"notebook": NB, **NOWAIT})
+    assert set(session.calls[0].body) == {"type", "notebook", "mode"}
+
+
 def test_later_is_ignored_where_the_api_refuses_it():
     ctx, session, _ = make_ctx([("POST", "artifacts", job(kind="video"))])
     items = run(HANDLERS["generate_video_overview"], ctx, {"notebook": NB, "format": "cinematic", "later": True, **NOWAIT})
@@ -563,6 +593,34 @@ def test_download_artifact_blob_and_query():
     call = session.calls[0]
     assert call.query == {"artifact": ART, "format": "slide", "index": "2", "width": "1024"}
     assert outs(items, "blob")[0].meta["mime_type"] == "image/png"
+
+
+@pytest.mark.parametrize(
+    "headers,filename",
+    [
+        ({"Content-Type": "text/html; charset=utf-8", "Content-Disposition": 'attachment; filename="Apollo.html"'}, "Apollo.html"),
+        ({"Content-Type": "text/html"}, None),
+        ({"Content-Type": "application/xhtml+xml", "Content-Disposition": 'attachment; filename="artifact"'}, "artifact.html"),
+    ],
+)
+@pytest.mark.parametrize("name", ["generate_site", "get_job", "get_artifact", "download_artifact"])
+def test_html_is_returned_as_a_download_and_never_as_a_page(name, headers, filename):
+    site = {"title": "Apollo", "files": [{"format": "html", "mimeType": "text/html", "url": DL}]}
+    done = job(kind="site", result=site)
+    page = FakeResponse(200, content=b"<script>1</script>", headers=headers)
+    ctx, _, _ = make_ctx(
+        [
+            ("GET", "artifacts/download", page),
+            ("POST", "artifacts", done),
+            ("GET", "jobs/", done),
+            ("GET", "artifacts/", {"type": "site", "status": "completed", **site}),
+        ]
+    )
+    items = run(HANDLERS[name], ctx, {"notebook": NB, "jobid": JOB, "artifact": ART, "format": "html", "return_file": True})
+    (blob,) = outs(items, "blob")
+    assert blob.value == b"<script>1</script>"
+    assert blob.meta["mime_type"] == "application/octet-stream"
+    assert blob.meta["filename"] == (filename or ("notebooklm.html" if name == "download_artifact" else "Apollo.html"))
 
 
 def test_download_refuses_foreign_urls():

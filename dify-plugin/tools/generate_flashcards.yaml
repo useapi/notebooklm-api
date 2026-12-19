@@ -107,11 +107,11 @@ parameters:
     ja_JP: 出力言語
     pt_BR: Idioma de saída
   human_description:
-    en_US: 'Optional language code, e.g. en, es, pt_BR, ja, zh_Hans. Default: en.'
-    zh_Hans: 可选，语言代码，例如 en、es、pt_BR、ja、zh_Hans。默认：en。
-    ja_JP: 任意。言語コード（例：en、es、pt_BR、ja、zh_Hans）。既定は en。
-    pt_BR: 'Código de idioma opcional, ex.: en, es, pt_BR, ja, zh_Hans. Padrão: en.'
-  llm_description: Optional output language code such as en, es, pt_BR, ja or zh_Hans. Default en.
+    en_US: Optional language code, e.g. en, es, pt_BR, ja, zh_Hans. Left empty, Google chooses the language.
+    zh_Hans: 可选，语言代码，例如 en、es、pt_BR、ja、zh_Hans。留空时由 Google 选择语言。
+    ja_JP: 任意。言語コード（例：en、es、pt_BR、ja、zh_Hans）。未指定の場合は Google が言語を選びます。
+    pt_BR: 'Código de idioma opcional, ex.: en, es, pt_BR, ja, zh_Hans. Vazio: o Google escolhe o idioma.'
+  llm_description: Optional output language code such as en, es, pt_BR, ja or zh_Hans. Leave empty and Google chooses the language.
   form: llm
 - name: instructions
   type: string

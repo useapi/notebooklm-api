@@ -34,9 +34,9 @@ The plugin connects only to `https://api.useapi.net/v1/gemini-notebook` over HTT
 
 Every generation tool takes either a `notebook` id, or `urls` and/or `text` to create a notebook on the fly (one-shot). They wait up to 120 seconds by default, then return the result text, the files and workflow variables. If the job is still running, they return a message with its `jobid`; call **Get job status** with that `jobid` (it also waits up to 120 seconds per call) until the result arrives. This keeps every agent turn short. In a workflow, raise "Maximum wait" (up to 540 seconds) to get the file in one node.
 
-With `later` on, Google makes the item when it has room, usually within a few hours, also when the account has used up its usage. The tool returns the `jobid` and the planned start at once and does not wait; read the result later with **Get job status**. It does not work for a data table, a mind map or a `cinematic` video.
+With `later` on, Google makes the item when it has room, usually within a few hours, also when the account has used up its usage. The tool returns the `jobid` and the planned start at once and does not wait. Read the result later with **Get job status**, which also answers at once while the job waits for Google. Without a `notebook`, the planned start is not there yet and **Get job status** shows it later. It does not work for a data table, a mind map or a `cinematic` video.
 
-Flashcards come back with the front and the back of each card as plain text. A side with an image comes as blocks of text and image; the readable text shows it as `[image: ...]`, and the JSON keeps the blocks. Set `images` to off for text only.
+Flashcards come back with the front and the back of each card as plain text. A side with an image comes as blocks of text and image. The readable text shows the image as `[image: ...]`, and the JSON keeps the blocks. Set `images` to off for text only.
 
 | Tool | What you get | Options |
 |---|---|---|
@@ -51,7 +51,7 @@ Flashcards come back with the front and the back of each card as plain text. A s
 | `generate_flashcards` | Cards and JSON | quantity; difficulty; images; language; instructions; later |
 | `generate_mind_map` | Outline and JSON tree | instructions |
 | `generate_comic` | Comic `.pdf` and the text of each page | length `default`, `short` (one page), `long`; style `default`, `watercolor`, `kawaii`, `fantasy`; orientation `landscape`, `portrait`; language; instructions; later |
-| `generate_site` | An interactive web page as one `.html` file | language; instructions; later |
+| `generate_site` | An interactive web page as one `.html` file to download | language; instructions; later |
 | `generate_suggested_item` | An item an interactive report suggested | per-type options |
 | `retry_artifact` | Re-runs a failed generation | |
 | `revise_slide` | Changes one slide of a deck with a prompt | slide number, prompt |

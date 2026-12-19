@@ -221,6 +221,20 @@ LANGUAGE = param(
     "Optional output language code such as en, es, pt_BR, ja or zh_Hans. Default en.",
 )
 
+# quiz and flashcards: without a language the API sends none, and Google chooses it
+LANGUAGE_CARDS = param(
+    "language",
+    "string",
+    L("Output language", "输出语言", "出力言語", "Idioma de saída"),
+    L(
+        "Optional language code, e.g. en, es, pt_BR, ja, zh_Hans. Left empty, Google chooses the language.",
+        "可选，语言代码，例如 en、es、pt_BR、ja、zh_Hans。留空时由 Google 选择语言。",
+        "任意。言語コード（例：en、es、pt_BR、ja、zh_Hans）。未指定の場合は Google が言語を選びます。",
+        "Código de idioma opcional, ex.: en, es, pt_BR, ja, zh_Hans. Vazio: o Google escolhe o idioma.",
+    ),
+    "Optional output language code such as en, es, pt_BR, ja or zh_Hans. Leave empty and Google chooses the language.",
+)
+
 INSTRUCTIONS = param(
     "instructions",
     "string",
@@ -1582,7 +1596,7 @@ tool(
         "Perguntas de múltipla escolha com respostas, justificativas e dicas.",
     ),
     "Generate a NotebookLM quiz; returns JSON and a readable list of questions with the correct options marked. Question types: multiple_choice and multiple_select by default; question_types can add fill_in_the_blank and short_answer.",
-    [*quantity_difficulty(), QUESTION_TYPES, IMAGES, LANGUAGE, INSTRUCTIONS, *generation_tail(False, 120, True)],
+    [*quantity_difficulty(), QUESTION_TYPES, IMAGES, LANGUAGE_CARDS, INSTRUCTIONS, *generation_tail(False, 120, True)],
     JOB_OUTPUT,
 )
 
@@ -1596,7 +1610,7 @@ tool(
         "Cartões de estudo das suas fontes.",
     ),
     "Generate NotebookLM flashcards; returns JSON and a readable list. Each card has a front and a back as plain text; a side with an image comes as blocks of text and image. Set images to false for text only.",
-    [*quantity_difficulty(), IMAGES, LANGUAGE, INSTRUCTIONS, *generation_tail(False, 120, True)],
+    [*quantity_difficulty(), IMAGES, LANGUAGE_CARDS, INSTRUCTIONS, *generation_tail(False, 120, True)],
     JOB_OUTPUT,
 )
 

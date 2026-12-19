@@ -434,9 +434,22 @@ def _start_job(ctx: Ctx, path: str, body: dict[str, Any]) -> dict[str, Any]:
     try:
         return ctx.post(path, {**body, "mode": "async"}, ok_job_record=True)
     except UseapiError as e:
-        if e.status == 503 and "Async mode is unavailable" in str(e.body):
+        # the API refuses `later` together with sync mode
+        if e.status == 503 and "Async mode is unavailable" in str(e.body) and not body.get("later"):
             return ctx.post(path, {**body, "mode": "sync"}, ok_job_record=True, timeout=120)
         raise
+
+
+def _file_out(blob: bytes, mime: str | None, name: str, fmt: str | None) -> Out:
+    """A file for Dify. HTML is made by AI from any source, so it goes out as a plain download:
+    as text/html, Dify could open it as a live page on its own address."""
+    mime = (mime or "application/octet-stream").split(";")[0].strip().lower()
+    is_html_name = name.lower().endswith((".html", ".htm"))
+    if fmt == "html" or "html" in mime or is_html_name:
+        mime = "application/octet-stream"
+        if not is_html_name:
+            name += ".html"
+    return Out("blob", blob, meta={"mime_type": mime, "filename": name})
 
 
 def _files_out(ctx: Ctx, result: dict[str, Any], title: str) -> Iterator[Out]:
@@ -453,7 +466,7 @@ def _files_out(ctx: Ctx, result: dict[str, Any], title: str) -> Iterator[Out]:
             )
             continue
         name = filename or f"{(title or 'notebooklm').strip()[:80]}.{f.get('format', 'bin')}"
-        yield Out("blob", blob, meta={"mime_type": f.get("mimeType") or mime, "filename": name})
+        yield _file_out(blob, f.get("mimeType") or mime, name, f.get("format"))
 
 
 JOB_NAMES = {
@@ -473,7 +486,16 @@ JOB_NAMES = {
 }
 
 
+def waits_for_google(job: dict[str, Any]) -> bool:
+    """True for a job sent with `later` that Google has not made yet. It can stay pending for hours."""
+    request = job.get("request") if isinstance(job.get("request"), dict) else {}
+    return job.get("status") == "pending" and bool(job.get("scheduled_for") or request.get("later"))
+
+
 def finish_job(ctx: Ctx, job: dict[str, Any], p: dict[str, Any]) -> Iterator[Out]:
+    if waits_for_google(job):
+        yield from scheduled_job(job)
+        return
     if P.flag(p, "wait", True):
         job = _poll(ctx, job, P.number(p, "max_wait_seconds", DEFAULT_WAIT, 10, MAX_WAIT))
     status = job.get("status")
@@ -661,7 +683,7 @@ def _generator(kind: str) -> Handler:
         for note in notes:
             yield text(note)
         job = _start_job(ctx, "artifacts", body)
-        if body.get("later"):
+        if body.get("later") and job.get("status") in RUNNING:
             yield from scheduled_job(job)
         else:
             yield from finish_job(ctx, job, p)
@@ -754,7 +776,7 @@ def download_artifact(ctx: Ctx, p: dict[str, Any]) -> Iterator[Out]:
         raise UseapiError(f"The file is {e.size // (1024 * 1024)} MB, too large to attach in Dify.") from e
     name = filename or f"notebooklm.{'png' if fmt == 'slide' else fmt}"
     yield text(f"Downloaded {name} ({len(blob) // 1024} KB).")
-    yield Out("blob", blob, meta={"mime_type": mime, "filename": name})
+    yield _file_out(blob, mime, name, fmt)
 
 
 @tool("delete_artifact")
