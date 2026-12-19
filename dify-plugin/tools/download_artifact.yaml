@@ -9,10 +9,10 @@ identity:
     pt_BR: Baixar arquivo do artefato
 description:
   human:
-    en_US: 'Download one file of a finished artifact: m4a, mp4, pdf, pptx, png or a single slide image.'
-    zh_Hans: 下载已完成成果的单个文件：m4a、mp4、pdf、pptx、png 或单张幻灯片图片。
-    ja_JP: 完成したアーティファクトのファイルを 1 つダウンロード：m4a、mp4、pdf、pptx、png、スライド 1 枚の画像。
-    pt_BR: 'Baixa um arquivo de um artefato pronto: m4a, mp4, pdf, pptx, png ou a imagem de um slide.'
+    en_US: 'Download one file of a finished artifact: m4a, mp4, pdf, pptx, png, html or a single slide or comic page image.'
+    zh_Hans: 下载已完成成果的单个文件：m4a、mp4、pdf、pptx、png、html 或单张幻灯片或漫画页面图片。
+    ja_JP: 完成したアーティファクトのファイルを 1 つダウンロード：m4a、mp4、pdf、pptx、png、html、スライドまたはコミックの 1 ページの画像。
+    pt_BR: 'Baixa um arquivo de um artefato pronto: m4a, mp4, pdf, pptx, png, html ou a imagem de um slide ou de uma página de quadrinhos.'
   llm: Download a NotebookLM artifact file and return it as a Dify file.
 parameters:
 - name: artifact
@@ -39,11 +39,11 @@ parameters:
     ja_JP: ファイル形式
     pt_BR: Formato do arquivo
   human_description:
-    en_US: m4a (audio), mp4 (video), pdf/pptx (slides), png (infographic), slide (one slide image).
-    zh_Hans: m4a（音频）、mp4（视频）、pdf/pptx（演示文稿）、png（信息图）、slide（单张幻灯片图片）。
-    ja_JP: m4a（音声）、mp4（動画）、pdf/pptx（スライド）、png（インフォグラフィック）、slide（スライド 1 枚の画像）。
-    pt_BR: m4a (áudio), mp4 (vídeo), pdf/pptx (slides), png (infográfico), slide (imagem de um slide).
-  llm_description: 'File format: m4a, mp4, pdf, pptx, png or slide.'
+    en_US: m4a (audio), mp4 (video), pdf (slides, comic), pptx (slides), png (infographic), html (site), slide (one slide or comic page image).
+    zh_Hans: m4a（音频）、mp4（视频）、pdf（演示文稿、漫画）、pptx（演示文稿）、png（信息图）、html（网页）、slide（单张幻灯片或漫画页面图片）。
+    ja_JP: m4a（音声）、mp4（動画）、pdf（スライド・コミック）、pptx（スライド）、png（インフォグラフィック）、html（サイト）、slide（スライドまたはコミック 1 ページの画像）。
+    pt_BR: m4a (áudio), mp4 (vídeo), pdf (slides, quadrinhos), pptx (slides), png (infográfico), html (site), slide (imagem de um slide ou de uma página de quadrinhos).
+  llm_description: 'File format: m4a, mp4, pdf, pptx, png, html or slide (one slide or comic page as a PNG image, with index).'
   form: llm
   options:
   - value: m4a
@@ -76,12 +76,18 @@ parameters:
       zh_Hans: png（信息图）
       ja_JP: png（インフォグラフィック）
       pt_BR: png (infográfico)
+  - value: html
+    label:
+      en_US: html (site)
+      zh_Hans: html（网页）
+      ja_JP: html（サイト）
+      pt_BR: html (site)
   - value: slide
     label:
-      en_US: One slide image
-      zh_Hans: 单张幻灯片图片
-      ja_JP: スライド 1 枚の画像
-      pt_BR: Imagem de um slide
+      en_US: One slide or comic page image
+      zh_Hans: 单张幻灯片或漫画页面图片
+      ja_JP: スライドまたはコミック 1 ページの画像
+      pt_BR: Imagem de um slide ou página
 - name: index
   type: number
   required: false

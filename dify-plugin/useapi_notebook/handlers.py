@@ -467,6 +467,8 @@ JOB_NAMES = {
     "quiz": "Quiz",
     "flashcards": "Flashcards",
     "mindmap": "Mind map",
+    "comic": "Comic",
+    "site": "Site",
     "research": "Research",
 }
 
@@ -488,7 +490,7 @@ def finish_job(ctx: Ctx, job: dict[str, Any], p: dict[str, Any]) -> Iterator[Out
         yield text(
             f"{kind} is still generating (job {job.get('jobid')}, status {status}). "
             "Call 'Get job status' (get_job) with this jobid and wait=true to get the result"
-            + (" and the file." if job.get("type") in ("audio", "video", "slides", "infographic") else ".")
+            + (" and the file." if job.get("type") in ("audio", "video", "slides", "infographic", "comic", "site") else ".")
             + " Do not start the generation again."
         )
         yield js(job)
@@ -568,10 +570,14 @@ TYPE_OPTIONS: dict[str, dict[str, str]] = {
     "report": {"format": "format", "language": "language", "instructions": "instructions"},
     "interactive_report": {"language": "language", "instructions": "instructions"},
     "table": {"language": "language", "instructions": "instructions"},
-    "quiz": {"quantity": "quantity", "difficulty": "difficulty", "instructions": "instructions"},
-    "flashcards": {"quantity": "quantity", "difficulty": "difficulty", "instructions": "instructions"},
+    "quiz": {"quantity": "quantity", "difficulty": "difficulty", "language": "language", "instructions": "instructions"},
+    "flashcards": {"quantity": "quantity", "difficulty": "difficulty", "language": "language", "instructions": "instructions"},
     "mindmap": {"instructions": "instructions"},
+    "comic": {"length": "length", "style": "style", "orientation": "orientation", "language": "language", "instructions": "instructions"},
+    "site": {"language": "language", "instructions": "instructions"},
 }
+
+QUESTION_KINDS = ("fill_in_the_blank", "multiple_choice", "multiple_select", "short_answer")
 
 
 def build_artifact_body(ctx: Ctx, kind: str, p: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
@@ -593,6 +599,16 @@ def build_artifact_body(ctx: Ctx, kind: str, p: dict[str, Any]) -> tuple[dict[st
             raise UseapiError("Style 'custom' needs a style prompt.")
         if body.get("stylePrompt") and body.get("style") != "custom":
             body["style"] = "custom"
+    if kind == "quiz":
+        kinds = [k.lower() for k in P.items(p, "question_types")]
+        bad = [k for k in kinds if k not in QUESTION_KINDS]
+        if bad:
+            raise UseapiError(f"Unknown question type '{bad[0]}'. Use any of: {', '.join(QUESTION_KINDS)}.")
+        P.put(body, "questionTypes", list(dict.fromkeys(kinds)))
+    if kind in ("quiz", "flashcards"):
+        images = P.flag(p, "images")
+        if images is not None:
+            body["images"] = images
     if kind == "report" and body.get("format") == "custom" and not body.get("instructions"):
         raise UseapiError("Report format 'custom' needs instructions (the whole prompt).")
 
@@ -614,8 +630,29 @@ def build_artifact_body(ctx: Ctx, kind: str, p: dict[str, Any]) -> tuple[dict[st
                 body["deleteNotebook"] = True
             else:
                 notes.append("delete_notebook was ignored: media files are served from their notebook.")
+    if P.flag(p, "later", False):
+        if kind in ("table", "mindmap") or (kind == "video" and body.get("format") == "cinematic"):
+            notes.append("'later' was ignored: a data table, a mind map and a cinematic video cannot be made later.")
+        else:
+            body["later"] = True
     P.put(body, "replyUrl", P.text(p, "reply_url"))
     return body, notes
+
+
+def scheduled_job(job: dict[str, Any]) -> Iterator[Out]:
+    """A job sent with `later` stays pending until Google makes it: report it at once, never wait."""
+    when = job.get("scheduled_for")
+    kind = JOB_NAMES.get(job.get("type"), str(job.get("type") or "The artifact"))
+    yield text(
+        f"{kind} scheduled: Google makes it when it has room, usually within a few hours"
+        + (f" (planned start {when})" if when else "")
+        + f". jobid: {job.get('jobid')}. Check it later with 'Get job status' (get_job). Do not start the generation again."
+    )
+    yield js(job)
+    yield var("jobid", job.get("jobid"))
+    yield var("status", job.get("status"))
+    yield var("notebook", job.get("notebook"))
+    yield var("artifact", job.get("artifact"))
 
 
 def _generator(kind: str) -> Handler:
@@ -624,7 +661,10 @@ def _generator(kind: str) -> Handler:
         for note in notes:
             yield text(note)
         job = _start_job(ctx, "artifacts", body)
-        yield from finish_job(ctx, job, p)
+        if body.get("later"):
+            yield from scheduled_job(job)
+        else:
+            yield from finish_job(ctx, job, p)
 
     return handler
 
@@ -640,6 +680,8 @@ for _name, _kind in (
     ("generate_quiz", "quiz"),
     ("generate_flashcards", "flashcards"),
     ("generate_mind_map", "mindmap"),
+    ("generate_comic", "comic"),
+    ("generate_site", "site"),
 ):
     HANDLERS[_name] = _generator(_kind)
 

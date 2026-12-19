@@ -1,6 +1,6 @@
 # Gemini Notebook（NotebookLM），由 useapi.net 提供
 
-**作者：** useapi · **版本：** 0.1.2 · **类型：** 工具 · **源代码：** https://github.com/useapi/notebooklm-api/tree/main/dify-plugin · **联系方式：** support@useapi.net
+**作者：** useapi · **版本：** 0.1.3 · **类型：** 工具 · **源代码：** https://github.com/useapi/notebooklm-api/tree/main/dify-plugin · **联系方式：** support@useapi.net
 
 在 Dify 的工作流、Chatflow 和 Agent 中使用 Google Gemini Notebook（原名 NotebookLM）。你可以创建笔记本，添加网页、YouTube 视频、文本、Google 云端硬盘文件和上传的文件作为来源，提出带引用的问题，运行 Deep Research，并生成所有 Studio 成果：音频概览（Gemini Notebook 播客）、视频概览、演示文稿、信息图、报告、数据表、测验、闪卡和思维导图。音频、视频、演示文稿和图片会以 Dify 文件的形式返回。
 
@@ -28,7 +28,7 @@ Google 没有为普通 Google 账号提供 Gemini Notebook API；它唯一的 Ge
 
 ## 工具
 
-共 56 个工具，每个工具对应一项任务，API 的选项以下拉菜单呈现。完整列表及对应接口见英文版 README。
+共 58 个工具，每个工具对应一项任务，API 的选项以下拉菜单呈现。完整列表及对应接口见英文版 README。
 
 - **账号与任务**：列出 Google 账号、获取账号用量、列出运行中的任务、获取任务状态、取消任务。
 - **笔记本**：列出、创建、获取、重命名、删除、复制笔记本，获取笔记本指南，查看与修改共享设置。

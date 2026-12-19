@@ -13,7 +13,7 @@ description:
     zh_Hans: 带答案、解析和提示的多项选择题。可提供笔记本 ID，或直接提供网址/文本以自动创建笔记本。
     ja_JP: 解答・解説・ヒント付きの多肢選択問題。ノートブック ID を指定するか、URL／テキストを渡してその場でノートブックを作成できます。
     pt_BR: Perguntas de múltipla escolha com respostas, justificativas e dicas. Informe um ID de notebook, ou URLs/texto para criar um notebook na hora.
-  llm: Generate a NotebookLM quiz; returns JSON and a readable list of questions with the correct options marked.
+  llm: 'Generate a NotebookLM quiz; returns JSON and a readable list of questions with the correct options marked. Question types: multiple_choice and multiple_select by default; question_types can add fill_in_the_blank and short_answer.'
 parameters:
 - name: quantity
   type: select
@@ -83,6 +83,51 @@ parameters:
       zh_Hans: 困难
       ja_JP: 難しい
       pt_BR: Difícil
+- name: question_types
+  type: string
+  required: false
+  label:
+    en_US: Question types
+    zh_Hans: 题型
+    ja_JP: 問題の種類
+    pt_BR: Tipos de pergunta
+  human_description:
+    en_US: 'Optional. Any mix of fill_in_the_blank, multiple_choice, multiple_select and short_answer, one per line. Default: multiple_choice and multiple_select.'
+    zh_Hans: 可选。fill_in_the_blank、multiple_choice、multiple_select、short_answer 的任意组合，每行一个。默认：multiple_choice 和 multiple_select。
+    ja_JP: 任意。fill_in_the_blank、multiple_choice、multiple_select、short_answer の任意の組み合わせを 1 行に 1 つ。既定は multiple_choice と multiple_select。
+    pt_BR: 'Opcional. Qualquer mistura de fill_in_the_blank, multiple_choice, multiple_select e short_answer, um por linha. Padrão: multiple_choice e multiple_select.'
+  llm_description: 'Optional kinds of question, any mix of fill_in_the_blank, multiple_choice, multiple_select and short_answer, separated by new lines or commas (up to 4). Default: multiple_choice and multiple_select.'
+  form: llm
+- name: images
+  type: boolean
+  required: false
+  label:
+    en_US: Images
+    zh_Hans: 图片
+    ja_JP: 画像
+    pt_BR: Imagens
+  human_description:
+    en_US: Optional. Off makes text only. Left empty, Google may add images from your sources.
+    zh_Hans: 可选。关闭则只有文字。留空时，Google 可能会根据来源添加图片。
+    ja_JP: 任意。オフにするとテキストのみになります。未指定の場合、Google がソースの画像を加えることがあります。
+    pt_BR: 'Opcional. Desligado gera só texto. Vazio: o Google pode incluir imagens das suas fontes.'
+  llm_description: Optional. false makes the items text only. Leave empty and Google may add images from the sources.
+  form: llm
+- name: language
+  type: string
+  required: false
+  label:
+    en_US: Output language
+    zh_Hans: 输出语言
+    ja_JP: 出力言語
+    pt_BR: Idioma de saída
+  human_description:
+    en_US: 'Optional language code, e.g. en, es, pt_BR, ja, zh_Hans. Default: en.'
+    zh_Hans: 可选，语言代码，例如 en、es、pt_BR、ja、zh_Hans。默认：en。
+    ja_JP: 任意。言語コード（例：en、es、pt_BR、ja、zh_Hans）。既定は en。
+    pt_BR: 'Código de idioma opcional, ex.: en, es, pt_BR, ja, zh_Hans. Padrão: en.'
+  llm_description: Optional output language code such as en, es, pt_BR, ja or zh_Hans. Default en.
+  form: llm
 - name: instructions
   type: string
   required: false
@@ -203,6 +248,21 @@ parameters:
     pt_BR: 'Só para resultados em texto: exclui o notebook criado automaticamente quando o job termina.'
   form: form
   default: false
+- name: later
+  type: boolean
+  required: false
+  label:
+    en_US: Make it later
+    zh_Hans: 稍后生成
+    ja_JP: 後で生成
+    pt_BR: Gerar depois
+  human_description:
+    en_US: Google makes it when it has room, usually within a few hours, even when the account's usage is used up. Returns the job id and the planned start at once.
+    zh_Hans: Google 在有空闲时生成，通常在几小时内，即使账号用量已用完也可以。立即返回任务 ID 和计划开始时间。
+    ja_JP: Google に余裕があるときに生成されます（通常は数時間以内）。アカウントの使用量を使い切っていても受け付けられます。ジョブ ID と開始予定時刻をすぐに返します。
+    pt_BR: O Google gera quando tiver espaço, em geral em algumas horas, mesmo com o uso da conta esgotado. Retorna na hora o ID do job e o início previsto.
+  llm_description: Optional. true lets Google make the artifact when it has room, usually within a few hours, also when the account's usage is used up. The call returns at once with the jobid and scheduled_for; check later with Get job status. Not for a data table, a mind map or a cinematic video.
+  form: llm
 - name: wait
   type: boolean
   required: false

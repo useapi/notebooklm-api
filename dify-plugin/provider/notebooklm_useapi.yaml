@@ -96,6 +96,8 @@ tools:
 - tools/generate_quiz.yaml
 - tools/generate_flashcards.yaml
 - tools/generate_mind_map.yaml
+- tools/generate_comic.yaml
+- tools/generate_site.yaml
 - tools/generate_suggested_item.yaml
 - tools/retry_artifact.yaml
 - tools/revise_slide.yaml

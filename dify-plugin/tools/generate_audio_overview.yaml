@@ -13,7 +13,7 @@ description:
     zh_Hans: Gemini Notebook（NotebookLM）播客：两位 AI 主持人讨论你的来源，返回 .m4a 文件。可提供笔记本 ID，或直接提供网址/文本以自动创建笔记本。
     ja_JP: Gemini Notebook（NotebookLM）のポッドキャスト：2 人の AI ホストがソースについて語り合います。.m4a ファイルを返します。ノートブック ID を指定するか、URL／テキストを渡してその場でノートブックを作成できます。
     pt_BR: 'O podcast do Gemini Notebook (NotebookLM): dois apresentadores de IA discutem suas fontes. Retorna um arquivo .m4a. Informe um ID de notebook, ou URLs/texto para criar um notebook na hora.'
-  llm: Generate a NotebookLM Audio Overview (podcast) from a notebook, or from urls/text in one shot. Takes about 3 to 10 minutes; returns the .m4a file when finished, or the jobid to check later with Get job status.
+  llm: 'Generate a NotebookLM Audio Overview (podcast) from a notebook, or from urls/text in one shot. Takes about 3 to 10 minutes; returns the .m4a file when finished, or the jobid to check later with Get job status. The immersive format is a produced show: describe the hosts, voices, music and sounds in instructions, set length to 5, 10, 20, 30 or 40 minutes, and expect about 15 minutes for 5 minutes of sound.'
 parameters:
 - name: format
   type: select
@@ -24,11 +24,11 @@ parameters:
     ja_JP: 形式
     pt_BR: Formato
   human_description:
-    en_US: Deep dive (default), brief, critique or debate.
-    zh_Hans: 深入探讨（默认）、简要、评论或辩论。
-    ja_JP: ディープダイブ（既定）・概要・批評・ディベート。
-    pt_BR: Análise aprofundada (padrão), resumo, crítica ou debate.
-  llm_description: 'Deep dive (default), brief, critique or debate. One of: deep_dive, brief, critique, debate. Leave empty for the default.'
+    en_US: Deep dive (default), brief, critique, debate or immersive (a produced show with many voices, music and sounds; Google AI Pro or higher).
+    zh_Hans: 深入探讨（默认）、简要、评论、辩论或沉浸式（多种声音、音乐和音效的制作节目；需要 Google AI Pro 或更高方案）。
+    ja_JP: ディープダイブ（既定）・概要・批評・ディベート・イマーシブ（複数の声、音楽、効果音による制作番組。Google AI Pro 以上が必要）。
+    pt_BR: Análise aprofundada (padrão), resumo, crítica, debate ou imersivo (um programa produzido com várias vozes, música e sons; Google AI Pro ou superior).
+  llm_description: 'Deep dive (default), brief, critique, debate or immersive (a produced show with many voices, music and sounds; Google AI Pro or higher). One of: deep_dive, brief, critique, debate, immersive. Leave empty for the default.'
   form: llm
   options:
   - value: deep_dive
@@ -55,6 +55,12 @@ parameters:
       zh_Hans: 辩论
       ja_JP: ディベート
       pt_BR: Debate
+  - value: immersive
+    label:
+      en_US: Immersive
+      zh_Hans: 沉浸式
+      ja_JP: イマーシブ
+      pt_BR: Imersivo
 - name: length
   type: select
   required: false
@@ -64,11 +70,11 @@ parameters:
     ja_JP: 長さ
     pt_BR: Duração
   human_description:
-    en_US: Short, default or long.
-    zh_Hans: 较短、默认或较长。
-    ja_JP: 短め・標準・長め。
-    pt_BR: Curto, padrão ou longo.
-  llm_description: 'Short, default or long. One of: short, default, long. Leave empty for the default.'
+    en_US: 'Short, default or long. With the immersive format: the minutes, 5 (default), 10, 20, 30 or 40.'
+    zh_Hans: 较短、默认或较长。沉浸式格式下为分钟数：5（默认）、10、20、30 或 40。
+    ja_JP: 短め・標準・長め。イマーシブでは分数：5（既定）・10・20・30・40。
+    pt_BR: 'Curto, padrão ou longo. No formato imersivo: os minutos, 5 (padrão), 10, 20, 30 ou 40.'
+  llm_description: 'Short, default or long. With the immersive format: the minutes, 5 (default), 10, 20, 30 or 40. One of: short, default, long, 5, 10, 20, 30, 40. Leave empty for the default.'
   form: llm
   options:
   - value: short
@@ -89,6 +95,36 @@ parameters:
       zh_Hans: 较长
       ja_JP: 長め
       pt_BR: Longo
+  - value: '5'
+    label:
+      en_US: 5 minutes (immersive)
+      zh_Hans: 5 分钟（沉浸式）
+      ja_JP: 5 分（イマーシブ）
+      pt_BR: 5 minutos (imersivo)
+  - value: '10'
+    label:
+      en_US: 10 minutes (immersive)
+      zh_Hans: 10 分钟（沉浸式）
+      ja_JP: 10 分（イマーシブ）
+      pt_BR: 10 minutos (imersivo)
+  - value: '20'
+    label:
+      en_US: 20 minutes (immersive)
+      zh_Hans: 20 分钟（沉浸式）
+      ja_JP: 20 分（イマーシブ）
+      pt_BR: 20 minutos (imersivo)
+  - value: '30'
+    label:
+      en_US: 30 minutes (immersive)
+      zh_Hans: 30 分钟（沉浸式）
+      ja_JP: 30 分（イマーシブ）
+      pt_BR: 30 minutos (imersivo)
+  - value: '40'
+    label:
+      en_US: 40 minutes (immersive)
+      zh_Hans: 40 分钟（沉浸式）
+      ja_JP: 40 分（イマーシブ）
+      pt_BR: 40 minutos (imersivo)
 - name: language
   type: string
   required: false
@@ -208,6 +244,21 @@ parameters:
     ja_JP: 任意。接続済みの Google アカウント。省略時は認証情報のメール、または最も空いているアカウントを使います。
     pt_BR: Opcional. Uma conta Google conectada. O padrão é o e-mail das credenciais ou a conta menos ocupada.
   llm_description: Optional email of the Google account for a one-shot request. Leave empty to use the default account.
+  form: llm
+- name: later
+  type: boolean
+  required: false
+  label:
+    en_US: Make it later
+    zh_Hans: 稍后生成
+    ja_JP: 後で生成
+    pt_BR: Gerar depois
+  human_description:
+    en_US: Google makes it when it has room, usually within a few hours, even when the account's usage is used up. Returns the job id and the planned start at once.
+    zh_Hans: Google 在有空闲时生成，通常在几小时内，即使账号用量已用完也可以。立即返回任务 ID 和计划开始时间。
+    ja_JP: Google に余裕があるときに生成されます（通常は数時間以内）。アカウントの使用量を使い切っていても受け付けられます。ジョブ ID と開始予定時刻をすぐに返します。
+    pt_BR: O Google gera quando tiver espaço, em geral em algumas horas, mesmo com o uso da conta esgotado. Retorna na hora o ID do job e o início previsto.
+  llm_description: Optional. true lets Google make the artifact when it has room, usually within a few hours, also when the account's usage is used up. The call returns at once with the jobid and scheduled_for; check later with Get job status. Not for a data table, a mind map or a cinematic video.
   form: llm
 - name: wait
   type: boolean

@@ -354,6 +354,29 @@ SLIDES_FORMAT = [
     opt("detailed", L("Detailed deck", "详细演示文稿", "詳細なスライド", "Apresentação detalhada")),
     opt("presenter", L("Presenter slides", "演讲者幻灯片", "プレゼンター用スライド", "Slides para apresentador")),
 ]
+AUDIO_LENGTH = [
+    *LENGTH_3,
+    opt("5", L("5 minutes (immersive)", "5 分钟（沉浸式）", "5 分（イマーシブ）", "5 minutos (imersivo)")),
+    opt("10", L("10 minutes (immersive)", "10 分钟（沉浸式）", "10 分（イマーシブ）", "10 minutos (imersivo)")),
+    opt("20", L("20 minutes (immersive)", "20 分钟（沉浸式）", "20 分（イマーシブ）", "20 minutos (imersivo)")),
+    opt("30", L("30 minutes (immersive)", "30 分钟（沉浸式）", "30 分（イマーシブ）", "30 minutos (imersivo)")),
+    opt("40", L("40 minutes (immersive)", "40 分钟（沉浸式）", "40 分（イマーシブ）", "40 minutos (imersivo)")),
+]
+COMIC_LENGTH = [
+    opt("default", L("Default", "默认", "標準", "Padrão")),
+    opt("short", L("Short (one page)", "较短（一页）", "短め（1 ページ）", "Curto (uma página)")),
+    opt("long", L("Long", "较长", "長め", "Longo")),
+]
+COMIC_STYLES = [
+    opt("default", L("Default", "默认", "標準", "Padrão")),
+    opt("watercolor", L("Watercolor", "水彩", "水彩", "Aquarela")),
+    opt("kawaii", L("Kawaii", "可爱", "かわいい", "Kawaii")),
+    opt("fantasy", L("Fantasy", "奇幻", "ファンタジー", "Fantasia")),
+]
+COMIC_ORIENTATION = [
+    opt("landscape", L("Landscape", "横向", "横向き", "Paisagem")),
+    opt("portrait", L("Portrait", "纵向", "縦向き", "Retrato")),
+]
 
 
 def select(
@@ -395,7 +418,7 @@ def quantity_difficulty() -> list[dict[str, Any]]:
     ]
 
 
-def generation_tail(file_types: bool, wait_default: int, text_only: bool) -> list[dict[str, Any]]:
+def generation_tail(file_types: bool, wait_default: int, text_only: bool, later: bool = True) -> list[dict[str, Any]]:
     tail = [
         NOTEBOOK(required=False, llm=NOTEBOOK_LLM + " Leave empty and give urls or text instead to create a one-shot notebook."),
         SOURCES,
@@ -406,11 +429,55 @@ def generation_tail(file_types: bool, wait_default: int, text_only: bool) -> lis
     ]
     if text_only:
         tail.append(DELETE_NOTEBOOK)
+    if later:
+        tail.append(LATER)
     tail += [WAIT, MAX_WAIT(wait_default)]
     if file_types:
         tail.append(RETURN_FILE)
     tail.append(REPLY_URL)
     return tail
+
+
+LATER = param(
+    "later",
+    "boolean",
+    L("Make it later", "稍后生成", "後で生成", "Gerar depois"),
+    L(
+        "Google makes it when it has room, usually within a few hours, even when the account's usage is used up. Returns the job id and the planned start at once.",
+        "Google 在有空闲时生成，通常在几小时内，即使账号用量已用完也可以。立即返回任务 ID 和计划开始时间。",
+        "Google に余裕があるときに生成されます（通常は数時間以内）。アカウントの使用量を使い切っていても受け付けられます。ジョブ ID と開始予定時刻をすぐに返します。",
+        "O Google gera quando tiver espaço, em geral em algumas horas, mesmo com o uso da conta esgotado. Retorna na hora o ID do job e o início previsto.",
+    ),
+    "Optional. true lets Google make the artifact when it has room, usually within a few hours, also when the account's usage is used up. The call returns at once with the jobid and scheduled_for; check later with Get job status. Not for a data table, a mind map or a cinematic video.",
+    form="llm",
+)
+
+IMAGES = param(
+    "images",
+    "boolean",
+    L("Images", "图片", "画像", "Imagens"),
+    L(
+        "Optional. Off makes text only. Left empty, Google may add images from your sources.",
+        "可选。关闭则只有文字。留空时，Google 可能会根据来源添加图片。",
+        "任意。オフにするとテキストのみになります。未指定の場合、Google がソースの画像を加えることがあります。",
+        "Opcional. Desligado gera só texto. Vazio: o Google pode incluir imagens das suas fontes.",
+    ),
+    "Optional. false makes the items text only. Leave empty and Google may add images from the sources.",
+    form="llm",
+)
+
+QUESTION_TYPES = param(
+    "question_types",
+    "string",
+    L("Question types", "题型", "問題の種類", "Tipos de pergunta"),
+    L(
+        "Optional. Any mix of fill_in_the_blank, multiple_choice, multiple_select and short_answer, one per line. Default: multiple_choice and multiple_select.",
+        "可选。fill_in_the_blank、multiple_choice、multiple_select、short_answer 的任意组合，每行一个。默认：multiple_choice 和 multiple_select。",
+        "任意。fill_in_the_blank、multiple_choice、multiple_select、short_answer の任意の組み合わせを 1 行に 1 つ。既定は multiple_choice と multiple_select。",
+        "Opcional. Qualquer mistura de fill_in_the_blank, multiple_choice, multiple_select e short_answer, um por linha. Padrão: multiple_choice e multiple_select.",
+    ),
+    "Optional kinds of question, any mix of fill_in_the_blank, multiple_choice, multiple_select and short_answer, separated by new lines or commas (up to 4). Default: multiple_choice and multiple_select.",
+)
 
 
 def gen_human(en: str, zh: str, ja: str, pt: str) -> dict[str, str]:
@@ -1259,29 +1326,35 @@ tool(
         "Gemini Notebook（NotebookLM）のポッドキャスト：2 人の AI ホストがソースについて語り合います。.m4a ファイルを返します。",
         "O podcast do Gemini Notebook (NotebookLM): dois apresentadores de IA discutem suas fontes. Retorna um arquivo .m4a.",
     ),
-    "Generate a NotebookLM Audio Overview (podcast) from a notebook, or from urls/text in one shot. Takes about 3 to 10 minutes; returns the .m4a file when finished, or the jobid to check later with Get job status.",
+    "Generate a NotebookLM Audio Overview (podcast) from a notebook, or from urls/text in one shot. Takes about 3 to 10 minutes; returns the .m4a file when finished, or the jobid to check later with Get job status. The immersive format is a produced show: describe the hosts, voices, music and sounds in instructions, set length to 5, 10, 20, 30 or 40 minutes, and expect about 15 minutes for 5 minutes of sound.",
     [
         select(
             "format",
             FMT_LABEL,
             L(
-                "Deep dive (default), brief, critique or debate.",
-                "深入探讨（默认）、简要、评论或辩论。",
-                "ディープダイブ（既定）・概要・批評・ディベート。",
-                "Análise aprofundada (padrão), resumo, crítica ou debate.",
+                "Deep dive (default), brief, critique, debate or immersive (a produced show with many voices, music and sounds; Google AI Pro or higher).",
+                "深入探讨（默认）、简要、评论、辩论或沉浸式（多种声音、音乐和音效的制作节目；需要 Google AI Pro 或更高方案）。",
+                "ディープダイブ（既定）・概要・批評・ディベート・イマーシブ（複数の声、音楽、効果音による制作番組。Google AI Pro 以上が必要）。",
+                "Análise aprofundada (padrão), resumo, crítica, debate ou imersivo (um programa produzido com várias vozes, música e sons; Google AI Pro ou superior).",
             ),
             [
                 opt("deep_dive", L("Deep dive", "深入探讨", "ディープダイブ", "Análise aprofundada")),
                 opt("brief", L("Brief", "简要", "概要", "Resumo")),
                 opt("critique", L("Critique", "评论", "批評", "Crítica")),
                 opt("debate", L("Debate", "辩论", "ディベート", "Debate")),
+                opt("immersive", L("Immersive", "沉浸式", "イマーシブ", "Imersivo")),
             ],
         ),
         select(
             "length",
             LEN_LABEL,
-            L("Short, default or long.", "较短、默认或较长。", "短め・標準・長め。", "Curto, padrão ou longo."),
-            LENGTH_3,
+            L(
+                "Short, default or long. With the immersive format: the minutes, 5 (default), 10, 20, 30 or 40.",
+                "较短、默认或较长。沉浸式格式下为分钟数：5（默认）、10、20、30 或 40。",
+                "短め・標準・長め。イマーシブでは分数：5（既定）・10・20・30・40。",
+                "Curto, padrão ou longo. No formato imersivo: os minutos, 5 (padrão), 10, 20, 30 ou 40.",
+            ),
+            AUDIO_LENGTH,
         ),
         LANGUAGE,
         INSTRUCTIONS,
@@ -1495,7 +1568,7 @@ tool(
         "Uma tabela de fatos extraídos das suas fontes.",
     ),
     "Generate a NotebookLM data table from a notebook; returned as rows and as a Markdown table. Use instructions to say which columns you want.",
-    [LANGUAGE, INSTRUCTIONS, *generation_tail(False, 120, True)],
+    [LANGUAGE, INSTRUCTIONS, *generation_tail(False, 120, True, later=False)],
     JOB_OUTPUT,
 )
 
@@ -1508,8 +1581,8 @@ tool(
         "解答・解説・ヒント付きの多肢選択問題。",
         "Perguntas de múltipla escolha com respostas, justificativas e dicas.",
     ),
-    "Generate a NotebookLM quiz; returns JSON and a readable list of questions with the correct options marked.",
-    [*quantity_difficulty(), INSTRUCTIONS, *generation_tail(False, 120, True)],
+    "Generate a NotebookLM quiz; returns JSON and a readable list of questions with the correct options marked. Question types: multiple_choice and multiple_select by default; question_types can add fill_in_the_blank and short_answer.",
+    [*quantity_difficulty(), QUESTION_TYPES, IMAGES, LANGUAGE, INSTRUCTIONS, *generation_tail(False, 120, True)],
     JOB_OUTPUT,
 )
 
@@ -1522,8 +1595,8 @@ tool(
         "ソースから学習用フラッシュカードを作成します。",
         "Cartões de estudo das suas fontes.",
     ),
-    "Generate NotebookLM flashcards; returns JSON and a readable list.",
-    [*quantity_difficulty(), INSTRUCTIONS, *generation_tail(False, 120, True)],
+    "Generate NotebookLM flashcards; returns JSON and a readable list. Each card has a front and a back as plain text; a side with an image comes as blocks of text and image. Set images to false for text only.",
+    [*quantity_difficulty(), IMAGES, LANGUAGE, INSTRUCTIONS, *generation_tail(False, 120, True)],
     JOB_OUTPUT,
 )
 
@@ -1537,7 +1610,72 @@ tool(
         "Um mapa mental dos temas das suas fontes.",
     ),
     "Generate a NotebookLM mind map; returns the JSON tree and an indented outline.",
-    [INSTRUCTIONS, *generation_tail(False, 120, True)],
+    [INSTRUCTIONS, *generation_tail(False, 120, True, later=False)],
+    JOB_OUTPUT,
+)
+
+tool(
+    "generate_comic",
+    L("Generate comic", "生成漫画", "コミックを生成", "Gerar quadrinhos"),
+    gen_human(
+        "A comic that draws your sources, as a PDF with each page as an image.",
+        "把来源画成漫画，提供 PDF，每一页也是图片。",
+        "ソースをコミックに描き起こし、PDF で返します。各ページは画像としても取得できます。",
+        "Um quadrinho que desenha suas fontes, em PDF, com cada página também como imagem.",
+    ),
+    "Generate a NotebookLM comic; takes about 6 minutes. Returns the PDF and the caption and text of each page. Download one page image with Download artifact file, format slide and the page number. A short comic is one page.",
+    [
+        select(
+            "length",
+            LEN_LABEL,
+            L(
+                "Default, short (one page) or long.",
+                "默认、较短（一页）或较长。",
+                "標準・短め（1 ページ）・長め。",
+                "Padrão, curto (uma página) ou longo.",
+            ),
+            COMIC_LENGTH,
+        ),
+        select(
+            "style",
+            STYLE_LABEL,
+            L(
+                "Default, watercolor, kawaii or fantasy.",
+                "默认、水彩、可爱或奇幻。",
+                "標準・水彩・かわいい・ファンタジー。",
+                "Padrão, aquarela, kawaii ou fantasia.",
+            ),
+            COMIC_STYLES,
+        ),
+        select(
+            "orientation",
+            L("Orientation", "方向", "向き", "Orientação"),
+            L(
+                "Landscape (default) or portrait.",
+                "横向（默认）或纵向。",
+                "横向き（既定）または縦向き。",
+                "Paisagem (padrão) ou retrato.",
+            ),
+            COMIC_ORIENTATION,
+        ),
+        LANGUAGE,
+        INSTRUCTIONS,
+        *generation_tail(True, 120, False),
+    ],
+    JOB_OUTPUT,
+)
+
+tool(
+    "generate_site",
+    L("Generate site", "生成网页", "サイトを生成", "Gerar site"),
+    gen_human(
+        "An interactive web page from your sources, such as a timeline, a dashboard or a calculator, as one HTML file.",
+        "根据来源生成交互式网页，例如时间线、仪表盘或计算器，提供一个 HTML 文件。",
+        "ソースからタイムライン・ダッシュボード・計算機のようなインタラクティブなウェブページを作成し、HTML ファイル 1 つで返します。",
+        "Uma página web interativa das suas fontes, como uma linha do tempo, um painel ou uma calculadora, em um arquivo HTML.",
+    ),
+    "Generate a NotebookLM site: an interactive web page, returned as one HTML file. Takes about 3 minutes. Describe the page in instructions: what it shows and what a visitor can do on it. Check its facts and numbers before publishing, because Google's AI writes them.",
+    [LANGUAGE, INSTRUCTIONS, *generation_tail(True, 120, False)],
     JOB_OUTPUT,
 )
 
@@ -1704,10 +1842,10 @@ tool(
     "download_artifact",
     L("Download artifact file", "下载成果文件", "アーティファクトのファイルをダウンロード", "Baixar arquivo do artefato"),
     L(
-        "Download one file of a finished artifact: m4a, mp4, pdf, pptx, png or a single slide image.",
-        "下载已完成成果的单个文件：m4a、mp4、pdf、pptx、png 或单张幻灯片图片。",
-        "完成したアーティファクトのファイルを 1 つダウンロード：m4a、mp4、pdf、pptx、png、スライド 1 枚の画像。",
-        "Baixa um arquivo de um artefato pronto: m4a, mp4, pdf, pptx, png ou a imagem de um slide.",
+        "Download one file of a finished artifact: m4a, mp4, pdf, pptx, png, html or a single slide or comic page image.",
+        "下载已完成成果的单个文件：m4a、mp4、pdf、pptx、png、html 或单张幻灯片或漫画页面图片。",
+        "完成したアーティファクトのファイルを 1 つダウンロード：m4a、mp4、pdf、pptx、png、html、スライドまたはコミックの 1 ページの画像。",
+        "Baixa um arquivo de um artefato pronto: m4a, mp4, pdf, pptx, png, html ou a imagem de um slide ou de uma página de quadrinhos.",
     ),
     "Download a NotebookLM artifact file and return it as a Dify file.",
     [
@@ -1716,10 +1854,10 @@ tool(
             "format",
             L("File format", "文件格式", "ファイル形式", "Formato do arquivo"),
             L(
-                "m4a (audio), mp4 (video), pdf/pptx (slides), png (infographic), slide (one slide image).",
-                "m4a（音频）、mp4（视频）、pdf/pptx（演示文稿）、png（信息图）、slide（单张幻灯片图片）。",
-                "m4a（音声）、mp4（動画）、pdf/pptx（スライド）、png（インフォグラフィック）、slide（スライド 1 枚の画像）。",
-                "m4a (áudio), mp4 (vídeo), pdf/pptx (slides), png (infográfico), slide (imagem de um slide).",
+                "m4a (audio), mp4 (video), pdf (slides, comic), pptx (slides), png (infographic), html (site), slide (one slide or comic page image).",
+                "m4a（音频）、mp4（视频）、pdf（演示文稿、漫画）、pptx（演示文稿）、png（信息图）、html（网页）、slide（单张幻灯片或漫画页面图片）。",
+                "m4a（音声）、mp4（動画）、pdf（スライド・コミック）、pptx（スライド）、png（インフォグラフィック）、html（サイト）、slide（スライドまたはコミック 1 ページの画像）。",
+                "m4a (áudio), mp4 (vídeo), pdf (slides, quadrinhos), pptx (slides), png (infográfico), html (site), slide (imagem de um slide ou de uma página de quadrinhos).",
             ),
             [
                 opt("m4a", L("m4a (audio)", "m4a（音频）", "m4a（音声）", "m4a (áudio)")),
@@ -1727,9 +1865,10 @@ tool(
                 opt("pdf", L("pdf (slides)", "pdf（演示文稿）", "pdf（スライド）", "pdf (slides)")),
                 opt("pptx", L("pptx (slides)", "pptx（演示文稿）", "pptx（スライド）", "pptx (slides)")),
                 opt("png", L("png (infographic)", "png（信息图）", "png（インフォグラフィック）", "png (infográfico)")),
-                opt("slide", L("One slide image", "单张幻灯片图片", "スライド 1 枚の画像", "Imagem de um slide")),
+                opt("html", L("html (site)", "html（网页）", "html（サイト）", "html (site)")),
+                opt("slide", L("One slide or comic page image", "单张幻灯片或漫画页面图片", "スライドまたはコミック 1 ページの画像", "Imagem de um slide ou página")),
             ],
-            "File format: m4a, mp4, pdf, pptx, png or slide.",
+            "File format: m4a, mp4, pdf, pptx, png, html or slide (one slide or comic page as a PNG image, with index).",
         ),
         param(
             "index",

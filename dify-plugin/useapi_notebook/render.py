@@ -30,9 +30,31 @@ def _quiz(content: Any) -> str:
         for i, option in enumerate(q.get("answerOptions") or []):
             mark = " (correct)" if option.get("isCorrect") else ""
             out.append(f"   {chr(65 + i)}. {option.get('text', '')}{mark}")
+        if q.get("type") == "fill_in_the_blank":
+            answers = [q.get("bestAnswer"), *(q.get("acceptableAnswers") or [])]
+            out.append("   Answer: " + " / ".join(str(a) for a in answers if a))
+        grading = q.get("grading")
+        if q.get("type") == "short_answer" and isinstance(grading, dict) and grading.get("modelAnswer"):
+            out.append(f"   Model answer: {grading['modelAnswer']}")
         if q.get("hint"):
             out.append(f"   Hint: {q['hint']}")
     return "\n".join(out)
+
+
+def _side(side: Any) -> str:
+    """One side of a flashcard: plain text, or CardBlocks (text and image blocks) when the side has an image."""
+    if isinstance(side, dict):
+        blocks = side.get("flashcardContentBlock") or []
+        parts: list[str] = []
+        for block in blocks:
+            if not isinstance(block, dict):
+                continue
+            if block.get("type") == "image":
+                parts.append(f"[image: {block['alt']}]" if block.get("alt") else "[image]")
+            elif block.get("content"):
+                parts.append(str(block["content"]))
+        return " ".join(parts)
+    return "" if side is None else str(side)
 
 
 def _flashcards(content: Any) -> str:
@@ -40,8 +62,7 @@ def _flashcards(content: Any) -> str:
     out: list[str] = []
     for n, card in enumerate(cards, 1):
         if isinstance(card, dict):
-            values = [str(v) for v in card.values() if isinstance(v, (str, int, float))]
-            out.append(f"{n}. " + " | ".join(values))
+            out.append(f"{n}. {_side(card.get('f'))} | {_side(card.get('b'))}")
         else:
             out.append(f"{n}. {card}")
     return "\n".join(out)
@@ -87,9 +108,10 @@ def render_result(kind: str | None, result: dict[str, Any] | None) -> str:
         return _flashcards(result.get("content"))
     if kind == "mindmap":
         return "\n".join(_mindmap(result.get("content")))
-    if kind == "slides":
+    if kind in ("slides", "comic"):
         slides = result.get("slides") or []
-        lines = [f"Slide {i}: {s.get('caption') or ''} {s.get('text') or ''}".strip() for i, s in enumerate(slides, 1)]
+        label = "Page" if kind == "comic" else "Slide"
+        lines = [f"{label} {i}: {s.get('caption') or ''} {s.get('text') or ''}".strip() for i, s in enumerate(slides, 1)]
         return "\n".join(lines)
     if kind == "interactive_report":
         text = result.get("text") or ""

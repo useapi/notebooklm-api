@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.1.3 (2026-12-19)
+
+New options and two new tools, to match the Gemini Notebook API.
+
+- Added: Generate Audio Overview takes the format `immersive` (a produced show with many voices, music and sounds; needs Google AI Pro or higher), with `length` in minutes: 5, 10, 20, 30 or 40.
+- Added: **Generate comic** (`generate_comic`): length `default`, `short` (one page) or `long`, style `default`, `watercolor`, `kawaii` or `fantasy`, orientation `landscape` or `portrait`. It returns the PDF and the text of each page.
+- Added: **Generate site** (`generate_site`): an interactive web page as one HTML file.
+- Added: `later` on every generation tool except data table and mind map (and not for a `cinematic` video). Google makes the item when it has room, usually within a few hours. The tool returns the `jobid` and the planned start and does not wait.
+- Added: Generate quiz takes `question_types` (`fill_in_the_blank`, `multiple_choice`, `multiple_select`, `short_answer`), `images` and `language`. Generate flashcards takes `images` and `language`.
+- Added: Download artifact file takes the format `html` and gives one comic page with `slide`.
+- Fixed: the readable text of flashcards shows only the front and the back of each card. A side with an image, which comes as blocks, is shown with its text and `[image: ...]`. Before, such a side was left out.
+- Fixed: the readable text of a quiz shows fill-in-the-blank and short-answer questions with their answers.
+- No breaking changes: the plugin id, existing tool names, parameters and output variables are unchanged.
+
 ## 0.1.2 (2026-10-22)
 
 Name and wording only. No functional changes.

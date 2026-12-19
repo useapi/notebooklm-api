@@ -140,6 +140,14 @@ CASES = [
         },
     ),
     (
+        "generate_audio_overview",
+        {"notebook": NB, "format": "immersive", "length": "10", "instructions": "Two old friends in Mission Control", "later": True, **NOWAIT},
+        "POST",
+        "artifacts",
+        {},
+        {"type": "audio", "format": "immersive", "length": "10", "instructions": "Two old friends in Mission Control", "later": True},
+    ),
+    (
         "generate_video_overview",
         {"notebook": NB, "format": "brief", "style": "watercolor", **NOWAIT},
         "POST",
@@ -196,6 +204,14 @@ CASES = [
         {"type": "quiz", "urls": ["https://a.com"], "quantity": "more", "difficulty": "hard", "deleteNotebook": True},
     ),
     (
+        "generate_quiz",
+        {"notebook": NB, "question_types": "fill_in_the_blank\nshort_answer", "images": False, "language": "pt_BR", "later": True, **NOWAIT},
+        "POST",
+        "artifacts",
+        {},
+        {"type": "quiz", "questionTypes": ["fill_in_the_blank", "short_answer"], "images": False, "language": "pt_BR", "later": True},
+    ),
+    (
         "generate_flashcards",
         {"notebook": NB, "quantity": "fewer", **NOWAIT},
         "POST",
@@ -204,12 +220,36 @@ CASES = [
         {"type": "flashcards", "quantity": "fewer"},
     ),
     (
+        "generate_flashcards",
+        {"notebook": NB, "images": False, "language": "fr", **NOWAIT},
+        "POST",
+        "artifacts",
+        {},
+        {"type": "flashcards", "images": False, "language": "fr"},
+    ),
+    (
         "generate_mind_map",
         {"notebook": NB, "instructions": "Focus", **NOWAIT},
         "POST",
         "artifacts",
         {},
         {"type": "mindmap", "instructions": "Focus"},
+    ),
+    (
+        "generate_comic",
+        {"notebook": NB, "length": "short", "style": "fantasy", "orientation": "portrait", "language": "de", **NOWAIT},
+        "POST",
+        "artifacts",
+        {},
+        {"type": "comic", "length": "short", "style": "fantasy", "orientation": "portrait", "language": "de"},
+    ),
+    (
+        "generate_site",
+        {"notebook": NB, "instructions": "A timeline of the mission", "language": "es", **NOWAIT},
+        "POST",
+        "artifacts",
+        {},
+        {"type": "site", "instructions": "A timeline of the mission", "language": "es"},
     ),
     (
         "generate_suggested_item",
@@ -284,7 +324,7 @@ def routes_for(name):
 
 def test_every_tool_has_a_case():
     # upload_source and download_artifact carry raw bytes and have their own tests below
-    assert sorted(HANDLERS) == sorted([name for name, *_ in CASES] + ["upload_source", "download_artifact"])
+    assert sorted(HANDLERS) == sorted({name for name, *_ in CASES} | {"upload_source", "download_artifact"})
 
 
 @pytest.mark.parametrize("name,params,method,path,query,body", CASES, ids=[c[0] for c in CASES])
@@ -428,6 +468,66 @@ def test_video_rules():
     ctx, _, _ = make_ctx()
     with pytest.raises(UseapiError, match="style prompt"):
         run(HANDLERS["generate_video_overview"], ctx, {"notebook": NB, "style": "custom"})
+
+
+def test_later_returns_the_scheduled_job_without_waiting():
+    scheduled = job(status="pending", kind="audio", scheduled_for="2026-12-20T03:00:00.000Z")
+    ctx, session, clock = make_ctx([("POST", "artifacts", scheduled)])
+    items = run(HANDLERS["generate_audio_overview"], ctx, {"notebook": NB, "later": True})
+    assert session.calls[0].body["later"] is True and session.calls[0].body["mode"] == "async"
+    assert len(session.calls) == 1 and clock.sleeps == []
+    text = outs(items, "text")[0].value
+    assert "scheduled" in text and "2026-12-20T03:00:00.000Z" in text and JOB in text
+    assert vars_of(items)["status"] == "pending"
+
+
+def test_later_is_ignored_where_the_api_refuses_it():
+    ctx, session, _ = make_ctx([("POST", "artifacts", job(kind="video"))])
+    items = run(HANDLERS["generate_video_overview"], ctx, {"notebook": NB, "format": "cinematic", "later": True, **NOWAIT})
+    assert "later" not in session.calls[0].body
+    assert any("'later' was ignored" in o.value for o in outs(items, "text"))
+
+
+def test_quiz_question_types_are_checked():
+    ctx, _, _ = make_ctx()
+    with pytest.raises(UseapiError, match="Unknown question type 'essay'"):
+        run(HANDLERS["generate_quiz"], ctx, {"notebook": NB, "question_types": "multiple_choice, essay"})
+
+
+def test_flashcards_render_plain_text_and_card_blocks():
+    cards = {
+        "flashcards": [
+            {"f": "Who flew Apollo 11?", "b": "Armstrong, Aldrin and Collins", "c": 1},
+            {
+                "f": {"flashcardContentBlock": [{"type": "text", "content": "Name this craft"}, {"type": "image", "alt": "Lunar module", "reference": "r1"}]},
+                "b": {"flashcardContentBlock": [{"type": "text", "content": "Eagle"}]},
+            },
+        ]
+    }
+    ctx, _, _ = make_ctx([("POST", "artifacts", job(kind="flashcards", result={"content": cards}))])
+    items = run(HANDLERS["generate_flashcards"], ctx, {"notebook": NB, **NOWAIT, "wait": True})
+    rendered = vars_of(items)["text"]
+    assert "1. Who flew Apollo 11? | Armstrong, Aldrin and Collins" in rendered
+    assert "2. Name this craft [image: Lunar module] | Eagle" in rendered
+
+
+def test_quiz_renders_every_question_type():
+    quiz = {
+        "quiz": [
+            {"type": "fill_in_the_blank", "question": "The module was called ___.", "bestAnswer": "Eagle", "acceptableAnswers": ["The Eagle"], "hint": "A bird"},
+            {"type": "short_answer", "question": "Why did they land?", "grading": {"modelAnswer": "To reach the Moon"}, "hint": "Goal"},
+        ]
+    }
+    ctx, _, _ = make_ctx([("POST", "artifacts", job(kind="quiz", result={"content": quiz}))])
+    rendered = vars_of(run(HANDLERS["generate_quiz"], ctx, {"notebook": NB, **NOWAIT, "wait": True}))["text"]
+    assert "Answer: Eagle / The Eagle" in rendered and "Model answer: To reach the Moon" in rendered
+
+
+def test_comic_renders_pages():
+    comic = {"title": "Apollo", "files": [{"format": "pdf", "url": DL}], "slides": [{"caption": "Launch", "text": "Liftoff"}]}
+    ctx, _, _ = make_ctx([("POST", "artifacts", job(kind="comic", result=comic))])
+    rendered = vars_of(run(HANDLERS["generate_comic"], ctx, {"notebook": NB, **NOWAIT, "wait": True}))["text"]
+    assert "Page 1: Launch Liftoff" in rendered
 
 
 def test_custom_report_needs_instructions():

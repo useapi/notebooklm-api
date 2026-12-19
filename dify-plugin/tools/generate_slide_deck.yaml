@@ -197,6 +197,21 @@ parameters:
     pt_BR: Opcional. Uma conta Google conectada. O padrão é o e-mail das credenciais ou a conta menos ocupada.
   llm_description: Optional email of the Google account for a one-shot request. Leave empty to use the default account.
   form: llm
+- name: later
+  type: boolean
+  required: false
+  label:
+    en_US: Make it later
+    zh_Hans: 稍后生成
+    ja_JP: 後で生成
+    pt_BR: Gerar depois
+  human_description:
+    en_US: Google makes it when it has room, usually within a few hours, even when the account's usage is used up. Returns the job id and the planned start at once.
+    zh_Hans: Google 在有空闲时生成，通常在几小时内，即使账号用量已用完也可以。立即返回任务 ID 和计划开始时间。
+    ja_JP: Google に余裕があるときに生成されます（通常は数時間以内）。アカウントの使用量を使い切っていても受け付けられます。ジョブ ID と開始予定時刻をすぐに返します。
+    pt_BR: O Google gera quando tiver espaço, em geral em algumas horas, mesmo com o uso da conta esgotado. Retorna na hora o ID do job e o início previsto.
+  llm_description: Optional. true lets Google make the artifact when it has room, usually within a few hours, also when the account's usage is used up. The call returns at once with the jobid and scheduled_for; check later with Get job status. Not for a data table, a mind map or a cinematic video.
+  form: llm
 - name: wait
   type: boolean
   required: false

@@ -40,6 +40,8 @@ ENDPOINTS = {
     "generate_quiz": "POST /artifacts (type quiz)",
     "generate_flashcards": "POST /artifacts (type flashcards)",
     "generate_mind_map": "POST /artifacts (type mindmap)",
+    "generate_comic": "POST /artifacts (type comic)",
+    "generate_site": "POST /artifacts (type site)",
     "generate_suggested_item": "POST /artifacts/generate",
     "retry_artifact": "POST /artifacts/retry",
     "revise_slide": "POST /artifacts/revise",

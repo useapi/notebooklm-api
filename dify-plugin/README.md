@@ -1,8 +1,8 @@
 # Gemini Notebook (NotebookLM) by useapi.net
 
-**Author:** [useapi](https://useapi.net/?utm_source=marketplace.dify.ai&utm_medium=referral&utm_campaign=dify-plugin) · **Version:** 0.1.2 · **Type:** tool · **Source:** https://github.com/useapi/notebooklm-api/tree/main/dify-plugin · **Contact:** support@useapi.net
+**Author:** [useapi](https://useapi.net/?utm_source=marketplace.dify.ai&utm_medium=referral&utm_campaign=dify-plugin) · **Version:** 0.1.3 · **Type:** tool · **Source:** https://github.com/useapi/notebooklm-api/tree/main/dify-plugin · **Contact:** support@useapi.net
 
-Use Google Gemini Notebook, formerly NotebookLM, from Dify [workflows, chatflows](https://docs.dify.ai/en/cloud/use-dify/build/workflow-chatflow) and [agents](https://docs.dify.ai/en/cloud/use-dify/build/new-agent/overview). Create notebooks, add web pages, YouTube videos, text, Google Drive files and uploads as sources, ask questions answered with citations, run Deep Research, and generate every Studio output: Audio Overviews (the Gemini Notebook podcast), Video Overviews, slide decks, infographics, reports, data tables, quizzes, flashcards and mind maps. Audio, video, slides and images come back as Dify files.
+Use Google Gemini Notebook, formerly NotebookLM, from Dify [workflows, chatflows](https://docs.dify.ai/en/cloud/use-dify/build/workflow-chatflow) and [agents](https://docs.dify.ai/en/cloud/use-dify/build/new-agent/overview). Create notebooks, add web pages, YouTube videos, text, Google Drive files and uploads as sources, ask questions answered with citations, run Deep Research, and generate every Studio output: Audio Overviews (the Gemini Notebook podcast), Video Overviews, slide decks, infographics, reports, data tables, quizzes, flashcards, mind maps, comics and sites. Audio, video, slides, comics, sites and images come back as Dify files.
 
 > This plugin calls the [Gemini Notebook API](https://useapi.net/docs/api-gemini-notebook-v1?utm_source=marketplace.dify.ai&utm_medium=referral&utm_campaign=dify-plugin) by useapi.net, a third-party API. It is not made by, affiliated with or endorsed by Google. It needs a useapi.net subscription ($15/month, covers every useapi.net API) and a Google account. Generation runs on that account's Google AI subscription, the free plan included, with no per-call charge from useapi.net.
 
@@ -28,24 +28,30 @@ The plugin connects only to `https://api.useapi.net/v1/gemini-notebook` over HTT
 
 ## Tools
 
-56 tools, one per task, with the API's own options as dropdowns. Ids look like `user:12345-you@example.com-notebook:<uuid>`; pass them between nodes as variables.
+58 tools, one per task, with the API's own options as dropdowns. Ids look like `user:12345-you@example.com-notebook:<uuid>`; pass them between nodes as variables.
 
 ### Studio outputs (generation)
 
 Every generation tool takes either a `notebook` id, or `urls` and/or `text` to create a notebook on the fly (one-shot). They wait up to 120 seconds by default, then return the result text, the files and workflow variables. If the job is still running, they return a message with its `jobid`; call **Get job status** with that `jobid` (it also waits up to 120 seconds per call) until the result arrives. This keeps every agent turn short. In a workflow, raise "Maximum wait" (up to 540 seconds) to get the file in one node.
 
+With `later` on, Google makes the item when it has room, usually within a few hours, also when the account has used up its usage. The tool returns the `jobid` and the planned start at once and does not wait; read the result later with **Get job status**. It does not work for a data table, a mind map or a `cinematic` video.
+
+Flashcards come back with the front and the back of each card as plain text. A side with an image comes as blocks of text and image; the readable text shows it as `[image: ...]`, and the JSON keeps the blocks. Set `images` to off for text only.
+
 | Tool | What you get | Options |
 |---|---|---|
-| `generate_audio_overview` | Podcast `.m4a` | format `deep_dive`, `brief`, `critique`, `debate`; length `short`, `default`, `long`; language; instructions |
-| `generate_video_overview` | Video `.mp4` | format `explainer`, `brief`, `cinematic`, `short`; style `auto`, `classic`, `whiteboard`, `heritage`, `paper_craft`, `watercolor`, `anime`, `retro_print`, `kawaii`, `custom` with a style prompt; language; instructions |
-| `generate_slide_deck` | `.pdf` and `.pptx`, slide text | format `detailed`, `presenter`; length; language; instructions |
-| `generate_infographic` | `.png` and text | 11 styles; orientation `landscape`, `portrait`, `square`; detail `concise`, `standard`, `detailed` |
-| `generate_report` | Markdown | format `briefing`, `study_guide`, `blog_post`, `custom` (instructions become the prompt) |
-| `generate_interactive_report` | Text and suggested items | language; instructions |
+| `generate_audio_overview` | Podcast `.m4a` | format `deep_dive`, `brief`, `critique`, `debate`, `immersive` (a produced show, Google AI Pro or higher); length `short`, `default`, `long`, or for `immersive` the minutes `5`, `10`, `20`, `30`, `40`; language; instructions; later |
+| `generate_video_overview` | Video `.mp4` | format `explainer`, `brief`, `cinematic`, `short`; style `auto`, `classic`, `whiteboard`, `heritage`, `paper_craft`, `watercolor`, `anime`, `retro_print`, `kawaii`, `custom` with a style prompt; language; instructions; later (not `cinematic`) |
+| `generate_slide_deck` | `.pdf` and `.pptx`, slide text | format `detailed`, `presenter`; length; language; instructions; later |
+| `generate_infographic` | `.png` and text | 11 styles; orientation `landscape`, `portrait`, `square`; detail `concise`, `standard`, `detailed`; language; instructions; later |
+| `generate_report` | Markdown | format `briefing`, `study_guide`, `blog_post`, `custom` (instructions become the prompt); language; later |
+| `generate_interactive_report` | Text and suggested items | language; instructions; later |
 | `generate_data_table` | Markdown table and rows | language; instructions (which columns) |
-| `generate_quiz` | Questions with marked answers, and JSON | quantity `fewer`, `standard`, `more`; difficulty `easy`, `medium`, `hard` |
-| `generate_flashcards` | Cards and JSON | quantity; difficulty |
+| `generate_quiz` | Questions with marked answers, and JSON | quantity `fewer`, `standard`, `more`; difficulty `easy`, `medium`, `hard`; question types `fill_in_the_blank`, `multiple_choice`, `multiple_select`, `short_answer`; images; language; instructions; later |
+| `generate_flashcards` | Cards and JSON | quantity; difficulty; images; language; instructions; later |
 | `generate_mind_map` | Outline and JSON tree | instructions |
+| `generate_comic` | Comic `.pdf` and the text of each page | length `default`, `short` (one page), `long`; style `default`, `watercolor`, `kawaii`, `fantasy`; orientation `landscape`, `portrait`; language; instructions; later |
+| `generate_site` | An interactive web page as one `.html` file | language; instructions; later |
 | `generate_suggested_item` | An item an interactive report suggested | per-type options |
 | `retry_artifact` | Re-runs a failed generation | |
 | `revise_slide` | Changes one slide of a deck with a prompt | slide number, prompt |
@@ -95,6 +101,8 @@ Endpoints are relative to `https://api.useapi.net/v1/gemini-notebook`.
 | `generate_quiz` | Generate quiz | `POST /artifacts` (type `quiz`) |
 | `generate_flashcards` | Generate flashcards | `POST /artifacts` (type `flashcards`) |
 | `generate_mind_map` | Generate mind map | `POST /artifacts` (type `mindmap`) |
+| `generate_comic` | Generate comic | `POST /artifacts` (type `comic`) |
+| `generate_site` | Generate site | `POST /artifacts` (type `site`) |
 | `generate_suggested_item` | Generate a suggested item | `POST /artifacts/generate` |
 | `retry_artifact` | Retry failed artifact | `POST /artifacts/retry` |
 | `revise_slide` | Revise a slide | `POST /artifacts/revise` |
@@ -198,7 +206,7 @@ The tool YAML and Python stubs are generated from `dev/specs.py`, the single sou
 python dev/gen_tools.py                 # writes tools/*.yaml, tools/*.py and the provider YAML
 python -m pytest                        # every tool against a mocked HTTP layer
 python dev/routing_check.py             # live 401 check of every read-only endpoint with a fake token
-dify plugin package . -o notebooklm_useapi-0.1.2.difypkg
+dify plugin package . -o notebooklm_useapi-0.1.3.difypkg
 ```
 
 `dev/` and `tests/` are left out of the package by `.difyignore`.

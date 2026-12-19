@@ -1,6 +1,6 @@
 # Gemini Notebook (NotebookLM) por useapi.net
 
-**Autor:** useapi · **Versão:** 0.1.2 · **Tipo:** ferramenta · **Código-fonte:** https://github.com/useapi/notebooklm-api/tree/main/dify-plugin · **Contato:** support@useapi.net
+**Autor:** useapi · **Versão:** 0.1.3 · **Tipo:** ferramenta · **Código-fonte:** https://github.com/useapi/notebooklm-api/tree/main/dify-plugin · **Contato:** support@useapi.net
 
 Use o Google Gemini Notebook, antes chamado NotebookLM, em workflows, chatflows e agentes do Dify. Crie notebooks, adicione páginas web, vídeos do YouTube, texto, arquivos do Google Drive e uploads como fontes, faça perguntas respondidas com citações, rode o Deep Research e gere todos os resultados do Studio: Visões gerais em áudio (o podcast do Gemini Notebook), Visões gerais em vídeo, apresentações de slides, infográficos, relatórios, tabelas de dados, testes, cartões de estudo e mapas mentais. Áudio, vídeo, slides e imagens voltam como arquivos do Dify.
 
@@ -28,7 +28,7 @@ O plugin se conecta apenas a `https://api.useapi.net/v1/gemini-notebook` por HTT
 
 ## Ferramentas
 
-São 56 ferramentas, uma por tarefa, com as opções da API em listas de seleção. A lista completa com os endpoints está no README em inglês.
+São 58 ferramentas, uma por tarefa, com as opções da API em listas de seleção. A lista completa com os endpoints está no README em inglês.
 
 - **Contas e jobs**: listar contas Google, ver uso da conta, listar jobs em execução, ver status do job, cancelar job.
 - **Notebooks**: listar, criar, obter, renomear, excluir e copiar notebooks, guia do notebook, ver e alterar o compartilhamento.
