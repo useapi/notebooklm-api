@@ -15,6 +15,10 @@ description:
   ja_JP: "Dify で Google Gemini Notebook（旧称 NotebookLM）を利用：ノートブック、ソース、引用付きチャット、Deep Research、音声解説ポッドキャスト、動画解説、スライド、レポート、テスト、マインドマップ。useapi.net によるサードパーティ API で、Google とは提携していません。useapi.net のサブスクリプション（月額 15 ドル）とお使いの Google AI サブスクリプション（無料プランも可）が必要です。"
   pt_BR: "Google Gemini Notebook (antes chamado NotebookLM) no Dify: notebooks, fontes, chat com citações, Deep Research, podcasts de Visão geral em áudio, Visões gerais em vídeo, slides, relatórios, testes e mapas mentais. API de terceiros da useapi.net, sem afiliação com o Google. Requer assinatura da useapi.net (US$ 15/mês) e sua assinatura do Google AI, plano gratuito incluído."
 icon: icon.png
+tags:
+- productivity
+- education
+- rag
 resource:
   memory: 268435456
   permission: {}
