@@ -1,6 +1,6 @@
 # Gemini Notebook（NotebookLM），由 useapi.net 提供
 
-**作者：** useapi · **版本：** 0.1.3 · **类型：** 工具 · **源代码：** https://github.com/useapi/notebooklm-api/tree/main/dify-plugin · **联系方式：** support@useapi.net
+**作者：** useapi · **版本：** 0.1.4 · **类型：** 工具 · **源代码：** https://github.com/useapi/notebooklm-api/tree/main/dify-plugin · **联系方式：** support@useapi.net
 
 在 Dify 的工作流、Chatflow 和 Agent 中使用 Google Gemini Notebook（原名 NotebookLM）。你可以创建笔记本，添加网页、YouTube 视频、文本、Google 云端硬盘文件和上传的文件作为来源，提出带引用的问题，运行 Deep Research，并生成所有 Studio 成果：音频概览（Gemini Notebook 播客）、视频概览、演示文稿、信息图、报告、数据表、测验、闪卡和思维导图。音频、视频、演示文稿和图片会以 Dify 文件的形式返回。
 

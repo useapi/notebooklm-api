@@ -1,6 +1,6 @@
 # Gemini Notebook（NotebookLM）by useapi.net
 
-**作者：** useapi · **バージョン：** 0.1.3 · **種類：** ツール · **ソース：** https://github.com/useapi/notebooklm-api/tree/main/dify-plugin · **連絡先：** support@useapi.net
+**作者：** useapi · **バージョン：** 0.1.4 · **種類：** ツール · **ソース：** https://github.com/useapi/notebooklm-api/tree/main/dify-plugin · **連絡先：** support@useapi.net
 
 Dify のワークフロー、チャットフロー、エージェントから Google Gemini Notebook（旧称 NotebookLM）を使えるプラグインです。ノートブックを作成し、ウェブページ、YouTube 動画、テキスト、Google ドライブのファイル、アップロードしたファイルをソースとして追加し、引用付きで質問に答えさせ、Deep Research を実行し、Studio のすべての出力を生成できます：音声解説（Gemini Notebook のポッドキャスト）、動画解説、スライド資料、インフォグラフィック、レポート、データ表、テスト、フラッシュカード、マインドマップ。音声・動画・スライド・画像は Dify のファイルとして返されます。
 

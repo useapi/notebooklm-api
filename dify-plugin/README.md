@@ -1,6 +1,6 @@
 # Gemini Notebook (NotebookLM) by useapi.net
 
-**Author:** [useapi](https://useapi.net/?utm_source=marketplace.dify.ai&utm_medium=referral&utm_campaign=dify-plugin) · **Version:** 0.1.3 · **Type:** tool · **Source:** https://github.com/useapi/notebooklm-api/tree/main/dify-plugin · **Contact:** support@useapi.net
+**Author:** [useapi](https://useapi.net/?utm_source=marketplace.dify.ai&utm_medium=referral&utm_campaign=dify-plugin) · **Version:** 0.1.4 · **Type:** tool · **Source:** https://github.com/useapi/notebooklm-api/tree/main/dify-plugin · **Contact:** support@useapi.net
 
 Use Google Gemini Notebook, formerly NotebookLM, from Dify [workflows, chatflows](https://docs.dify.ai/en/cloud/use-dify/build/workflow-chatflow) and [agents](https://docs.dify.ai/en/cloud/use-dify/build/new-agent/overview). Create notebooks, add web pages, YouTube videos, text, Google Drive files and uploads as sources, ask questions answered with citations, run Deep Research, and generate every Studio output: Audio Overviews (the Gemini Notebook podcast), Video Overviews, slide decks, infographics, reports, data tables, quizzes, flashcards, mind maps, comics and sites. Audio, video, slides, comics, sites and images come back as Dify files.
 
@@ -206,7 +206,7 @@ The tool YAML and Python stubs are generated from `dev/specs.py`, the single sou
 python dev/gen_tools.py                 # writes tools/*.yaml, tools/*.py and the provider YAML
 python -m pytest                        # every tool against a mocked HTTP layer
 python dev/routing_check.py             # live 401 check of every read-only endpoint with a fake token
-dify plugin package . -o notebooklm_useapi-0.1.3.difypkg
+dify plugin package . -o notebooklm_useapi-0.1.4.difypkg
 ```
 
 `dev/` and `tests/` are left out of the package by `.difyignore`.

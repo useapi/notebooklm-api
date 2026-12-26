@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.4 (2026-12-26)
+
+- Fixed: when a request failed but Google may already be working on it, the message said to retry in a few minutes. An agent could then make the same item twice. It now says not to send the request again and where to look for the job.
+- No breaking changes: tool names, parameters and output variables are unchanged.
+
 ## 0.1.3 (2026-12-19)
 
 New options and two new tools, to match the Gemini Notebook API.

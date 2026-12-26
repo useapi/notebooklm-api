@@ -13,7 +13,7 @@ from urllib.parse import quote
 import requests
 
 BASE_URL = "https://api.useapi.net/v1/gemini-notebook"
-USER_AGENT = "dify-plugin-notebooklm-useapi/0.1.3"
+USER_AGENT = "dify-plugin-notebooklm-useapi/0.1.4"
 
 SETUP_TOKEN_URL = "https://useapi.net/docs/start-here/setup-useapi"
 SETUP_ACCOUNT_URL = "https://useapi.net/docs/start-here/setup-gemini-notebook"
@@ -95,6 +95,11 @@ def describe_error(status: int, body: Any) -> str:
         return (
             "Google signed this account out (596). Retry in about a minute; if it persists, "
             f"re-add the account at {SETUP_ACCOUNT_URL}.{detail}"
+        )
+    if status >= 500 and ("before you send it again" in server or "job schedule" in server):
+        return (
+            f"Google may already be working on this request ({status}). Do not send it again. "
+            f"Look for the job with List running jobs and in the notebook first.{detail}"
         )
     if status == 504:
         return f"Google did not answer in time (504). It may still finish: check before retrying anything that creates content.{detail}"
